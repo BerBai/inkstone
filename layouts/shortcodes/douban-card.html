@@ -30,6 +30,6 @@
     </div>
   </div>
   <div class="shortcode-douban-card--right">
-    <img src="{{ .Get "image" }}" />
+    <img src="{{ partial "local-url.html" (.Get "image") }}" alt="{{ .Get "title" }}" />
   </div>
 </div>

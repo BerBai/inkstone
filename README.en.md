@@ -27,7 +27,12 @@ hugo new site mysite
 cd mysite
 git init
 git submodule add https://github.com/BerBai/inkstone themes/inkstone
-echo 'theme = "inkstone"' >> hugo.toml
+cat >> hugo.toml <<'EOF'
+theme = "inkstone"
+
+[security.exec]
+  allow = ['^(dart-)?sass$', '^go$', '^git$', '^node$', '^postcss$', '^tailwindcss$']
+EOF
 hugo server
 ```
 
@@ -45,6 +50,9 @@ In `hugo.toml` add:
 [module]
   [[module.imports]]
     path = "github.com/BerBai/inkstone"
+
+[security.exec]
+  allow = ['^(dart-)?sass$', '^go$', '^git$', '^node$', '^postcss$', '^tailwindcss$']
 ```
 
 Then:
@@ -58,7 +66,12 @@ hugo server
 
 ```bash
 git clone https://github.com/BerBai/inkstone themes/inkstone
-echo 'theme = "inkstone"' >> hugo.toml
+cat >> hugo.toml <<'EOF'
+theme = "inkstone"
+
+[security.exec]
+  allow = ['^(dart-)?sass$', '^go$', '^git$', '^node$', '^postcss$', '^tailwindcss$']
+EOF
 hugo server
 ```
 
@@ -71,7 +84,7 @@ hugo server
 
 ## Tailwind v4 Setup
 
-The theme uses Hugo 0.128+'s built-in `css.TailwindCSS` function for Tailwind v4 processing. The function needs the `tailwindcss` binary on `PATH`. Three paths, ranked by recommendation:
+The theme uses Hugo 0.128+'s built-in `css.TailwindCSS` function for Tailwind v4 processing. The function needs the `tailwindcss` binary on `PATH`; Hugo 0.171+ also requires `tailwindcss` in the site's `security.exec.allow` list (already included in Quick Start and the minimal config below). Three installation paths, ranked by recommendation:
 
 ### Path A: npm install (most common)
 
@@ -122,7 +135,7 @@ GitHub Actions running Hugo build:
 - run: npm install         # fetches tailwindcss into node_modules
 - uses: peaceiris/actions-hugo@v3
   with:
-    hugo-version: '0.161.1'
+    hugo-version: '0.171.0'
     extended: true
 - run: hugo --gc --minify  # finds tailwindcss in node_modules/.bin automatically
 ```
@@ -130,6 +143,8 @@ GitHub Actions running Hugo build:
 Note: `peaceiris/actions-hugo` doesn't add `node_modules/.bin` to PATH, but Hugo internally searches there, so this order works.
 
 ### Troubleshooting
+
+If Hugo 0.171+ reports `access denied: "tailwindcss" is not whitelisted`, add the `[security.exec]` allowlist from the minimal configuration above to the site's `hugo.toml`. Installing Tailwind or changing `PATH` alone does not bypass this security policy.
 
 `hugo` errors with `binary with name "tailwindcss" not found in PATH`:
 
@@ -148,6 +163,9 @@ theme = "inkstone"
 defaultContentLanguage = "en"
 defaultContentLanguageInSubdir = false
 hasCJKLanguage = true   # only if your content contains CJK
+
+[security.exec]
+  allow = ['^(dart-)?sass$', '^go$', '^git$', '^node$', '^postcss$', '^tailwindcss$']
 
 [languages.en]
   weight = 1
@@ -244,7 +262,7 @@ npm ci
 npm test
 ```
 
-The suite builds with Hugo 0.128 and 0.161, checks fixture sites, generated HTML, RSS, sitemap, local links, CSS assets, `html-validate`, headless Chrome, axe, interaction behavior, and the performance budget. For Linux CI Chrome, set `CHROME_PATH=/usr/bin/google-chrome`. Full boundaries are in [`SHORT-CONTRACT.md`](./SHORT-CONTRACT.md).
+The suite builds with Hugo 0.128 and 0.171, checks fixture sites, generated HTML, RSS, sitemap, local links, CSS assets, `html-validate`, headless Chrome, axe, interaction behavior, and the performance budget. For Linux CI Chrome, set `CHROME_PATH=/usr/bin/google-chrome`. Full boundaries are in [`SHORT-CONTRACT.md`](./SHORT-CONTRACT.md).
 
 ## Enabling Pagefind search
 

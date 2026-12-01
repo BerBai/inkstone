@@ -27,7 +27,12 @@ hugo new site mysite
 cd mysite
 git init
 git submodule add https://github.com/BerBai/inkstone themes/inkstone
-echo 'theme = "inkstone"' >> hugo.toml
+cat >> hugo.toml <<'EOF'
+theme = "inkstone"
+
+[security.exec]
+  allow = ['^(dart-)?sass$', '^go$', '^git$', '^node$', '^postcss$', '^tailwindcss$']
+EOF
 hugo server
 ```
 
@@ -45,6 +50,9 @@ hugo mod init github.com/<you>/mysite
 [module]
   [[module.imports]]
     path = "github.com/BerBai/inkstone"
+
+[security.exec]
+  allow = ['^(dart-)?sass$', '^go$', '^git$', '^node$', '^postcss$', '^tailwindcss$']
 ```
 
 然后：
@@ -58,7 +66,12 @@ hugo server
 
 ```bash
 git clone https://github.com/BerBai/inkstone themes/inkstone
-echo 'theme = "inkstone"' >> hugo.toml
+cat >> hugo.toml <<'EOF'
+theme = "inkstone"
+
+[security.exec]
+  allow = ['^(dart-)?sass$', '^go$', '^git$', '^node$', '^postcss$', '^tailwindcss$']
+EOF
 hugo server
 ```
 
@@ -72,7 +85,7 @@ hugo server
 
 ## Tailwind v4 Setup
 
-主题用 Hugo 0.128+ 内建的 `css.TailwindCSS` 函数处理 Tailwind v4。这个函数需要在 `PATH` 中找到 `tailwindcss` 二进制。三种路径，按推荐度排序：
+主题用 Hugo 0.128+ 内建的 `css.TailwindCSS` 函数处理 Tailwind v4。这个函数需要在 `PATH` 中找到 `tailwindcss` 二进制；Hugo 0.171+ 还必须在站点 `hugo.toml` 的 `security.exec.allow` 中允许 `tailwindcss`（下方 Quick Start 和最小配置已包含）。三种安装路径，按推荐度排序：
 
 ### 路径 A：npm 安装（开发常用）
 
@@ -123,7 +136,7 @@ GitHub Actions 跑 Hugo build：
 - run: npm install         # 拉 tailwindcss 到 node_modules
 - uses: peaceiris/actions-hugo@v3
   with:
-    hugo-version: '0.161.1'
+    hugo-version: '0.171.0'
     extended: true
 - run: hugo --gc --minify  # 自动从 node_modules/.bin 找 tailwindcss
 ```
@@ -131,6 +144,8 @@ GitHub Actions 跑 Hugo build：
 注意：`peaceiris/actions-hugo` 不会把 `node_modules/.bin` 加到 PATH，但 Hugo 内部会查找 `node_modules/.bin/tailwindcss`，所以这种顺序工作。
 
 ### 故障排查
+
+Hugo 0.171+ 报错 `access denied: "tailwindcss" is not whitelisted` 时，把上方最小配置中的 `[security.exec]` 白名单加入站点 `hugo.toml`。仅安装 Tailwind 或修改 `PATH` 不能解除这个安全限制。
 
 `hugo` 报错 `binary with name "tailwindcss" not found in PATH`：
 
@@ -149,6 +164,9 @@ theme = "inkstone"
 defaultContentLanguage = "en"
 defaultContentLanguageInSubdir = false
 hasCJKLanguage = true   # 仅当内容含 CJK 时
+
+[security.exec]
+  allow = ['^(dart-)?sass$', '^go$', '^git$', '^node$', '^postcss$', '^tailwindcss$']
 
 [languages.en]
   weight = 1
@@ -245,7 +263,7 @@ npm ci
 npm test
 ```
 
-验证包括 Hugo 0.128 / 0.161 构建、fixture 站点、生成 HTML、RSS、sitemap、本地链接、CSS 资源、`html-validate`、headless Chrome、axe、交互行为和性能预算。CI 若使用 Linux Chrome，可设置 `CHROME_PATH=/usr/bin/google-chrome`。完整边界见 [`SHORT-CONTRACT.md`](./SHORT-CONTRACT.md)。
+验证包括 Hugo 0.128 / 0.171 构建、fixture 站点、生成 HTML、RSS、sitemap、本地链接、CSS 资源、`html-validate`、headless Chrome、axe、交互行为和性能预算。CI 若使用 Linux Chrome，可设置 `CHROME_PATH=/usr/bin/google-chrome`。完整边界见 [`SHORT-CONTRACT.md`](./SHORT-CONTRACT.md)。
 
 ## 启用 Pagefind 搜索
 

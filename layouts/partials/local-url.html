@@ -1,0 +1,9 @@
+{{- /*
+  Add the baseURL subpath to a root-relative local URL. Inputs without a
+  leading slash, absolute URLs, and protocol-relative URLs are left unchanged.
+*/ -}}
+{{- $url := . -}}
+{{- if and (hasPrefix $url "/") (not (hasPrefix $url "//")) -}}
+  {{- $url = strings.TrimPrefix "/" $url | relURL -}}
+{{- end -}}
+{{- return $url -}}

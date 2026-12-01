@@ -12,8 +12,8 @@
     extended = true
     min      = "0.128.0"
     # No `max` — forward compatibility preferred. Hugo Themes Gallery
-    # currently builds on 0.161.x; bump min only when a breaking
-    # change forces it.
+    # validation and demo CI build on 0.171.0; bump min only when a
+    # breaking change forces it.
 
 [markup]
   [markup.goldmark]

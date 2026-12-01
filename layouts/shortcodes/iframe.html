@@ -6,6 +6,7 @@
 {{- if not (or (eq $srcURL.Scheme "https") (eq $srcURL.Scheme "http")) }}
   {{- errorf "iframe src must be an http(s) URL: %s" $src }}
 {{- end }}
+{{- $title := .Get "title" | default (printf "Embedded content from %s" $srcURL.Host) }}
 {{- $ratio := .Get "ratio" | default 0.5625 }}
 {{- $ratio = mul $ratio 100 }}
 
@@ -59,8 +60,9 @@
         height: 100%;
         background: var(--color-bg);
         color-scheme: light dark;
+        border: 0;
       "
-      frameborder="0"
+      title="{{ $title }}"
       allowfullscreen="true"
     ></iframe>
     <script>
@@ -87,8 +89,9 @@
         height: 100%;
         background: var(--color-bg);
         color-scheme: light dark;
+        border: 0;
       "
-      frameborder="0"
+      title="{{ $title }}"
       src="{{ $src }}"
       allowfullscreen="true"
     ></iframe>

@@ -5,6 +5,7 @@
        :focus-within reveals the popover). No JS. */ -}}
 {{- $name := .Get "name" | default "WeChat" -}}
 {{- $image := .Get "image" | default "/img/wechat-qr.png" -}}
+{{- $image = partial "local-url.html" $image -}}
 {{- $caption := .Get "caption" | default "微信扫码关注" -}}
 {{- $alt := printf "%s 公众号二维码" $name -}}
 <span class="wechat-qr" tabindex="0" role="button" aria-label="{{ $alt }}">

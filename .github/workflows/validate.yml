@@ -57,7 +57,7 @@ jobs:
           cache: npm
       - uses: peaceiris/actions-hugo@v3
         with:
-          hugo-version: '0.161.1'
+          hugo-version: '0.171.0'
           extended: true
       - name: Install Hugo 0.128 minimum
         run: |

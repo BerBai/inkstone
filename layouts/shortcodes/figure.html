@@ -9,6 +9,10 @@
 {{- if not $u.IsAbs }}
   {{- with or (.Page.Resources.Get $u.Path) (resources.Get $u.Path) }}
     {{- $src = .RelPermalink }}
+  {{- else }}
+    {{- if and (hasPrefix $u.String "/") (not (hasPrefix $u.String "//")) }}
+      {{- $src = strings.TrimPrefix "/" $u.String | relURL }}
+    {{- end }}
   {{- end }}
 {{- end }}
 {{- $footnote := .Get "footnote" }}

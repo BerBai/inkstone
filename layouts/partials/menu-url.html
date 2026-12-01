@@ -1,0 +1,21 @@
+{{- /*
+  Resolve a configured menu URL for the current language without duplicating or
+  reordering the baseURL subpath. Hugo's MenuEntry.URL already contains the
+  baseURL path, while relLangURL would put the language prefix before that path.
+*/ -}}
+{{- $page := .page -}}
+{{- $url := .url -}}
+{{- $external := or
+  (hasPrefix $url "http://")
+  (hasPrefix $url "https://")
+  (hasPrefix $url "//")
+  (hasPrefix $url "mailto:")
+  (hasPrefix $url "tel:")
+  (hasPrefix $url "#")
+-}}
+{{- if and $url (not $external) -}}
+  {{- $basePath := (urls.Parse $page.Site.BaseURL).Path -}}
+  {{- $localPath := strings.TrimPrefix $basePath $url -}}
+  {{- $url = printf "%s%s" $page.Site.Home.RelPermalink $localPath -}}
+{{- end -}}
+{{- return $url -}}

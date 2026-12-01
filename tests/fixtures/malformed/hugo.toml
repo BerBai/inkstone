@@ -4,6 +4,9 @@ theme = "inkstone"
 defaultContentLanguage = "en"
 defaultContentLanguageInSubdir = false
 
+[security.exec]
+  allow = ['^(dart-)?sass$', '^go$', '^git$', '^node$', '^postcss$', '^tailwindcss$']
+
 [languages.en]
   weight = 1
   [languages.en.params]

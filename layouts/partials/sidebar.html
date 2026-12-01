@@ -1,7 +1,7 @@
 <aside class="sidebar">
   <div class="sidebar-brand">
     <h1 class="sidebar-title">
-      <a href="{{ "/" | relLangURL }}">{{ .Site.Title }}</a>
+      <a href="{{ .Site.Home.RelPermalink }}">{{ .Site.Title }}</a>
     </h1>
     {{ with .Site.Params.tagline }}
       <p class="sidebar-tagline">{{ . }}</p>
@@ -12,7 +12,7 @@
     {{ $currentURL := .RelPermalink }}
     {{ $currentSection := .Section }}
     {{ range .Site.Menus.main }}
-      {{ $url := .URL | relLangURL }}
+      {{ $url := partial "menu-url.html" (dict "page" $ "url" .URL) }}
       {{/* Derive section name from menu URL like "/posts/" → "posts". */}}
       {{ $menuSection := strings.Trim $url "/" }}
       {{ $isActive := or
@@ -37,7 +37,7 @@
         <div class="sidebar-nav-more-list">
           {{ range .Site.Menus.main }}
             {{ if eq (.Params.priority | default "") "secondary" }}
-              {{ $url := .URL | relLangURL }}
+              {{ $url := partial "menu-url.html" (dict "page" $ "url" .URL) }}
               {{ $menuSection := strings.Trim $url "/" }}
               {{ $isActive := or
                   (eq $currentURL $url)

@@ -12,6 +12,11 @@
   />
 {{- end }}
 
+{{- $imageBefore := .Get "image-before" }}
+{{- $imageAfter := .Get "image-after" }}
+{{- $imageBefore = partial "local-url.html" $imageBefore }}
+{{- $imageAfter = partial "local-url.html" $imageAfter }}
+
 {{- $altBefore := or (.Get "alt-before") (.Get "alt") }}
 {{- $altAfter := or (.Get "alt-after") (.Get "alt") }}
 {{- if not $altBefore }}
@@ -42,7 +47,7 @@
     {{- with .Get "large-max-width" | default "100%" }} data-large-max-width="{{ . }}" {{- end }}
     {{- with .Get "middle-max-width" | default "100%" }} data-middle-max-width="{{ . }}" {{- end }}
     {{- with .Get "small-max-width" | default "100%" }} data-small-max-width="{{ . }}" {{- end }}>
-    <img src="{{ .Get "image-before" }}" alt="{{ $altBefore }}" />
-    <img src="{{ .Get "image-after" }}" alt="{{ $altAfter }}" />
+    <img src="{{ $imageBefore }}" alt="{{ $altBefore }}" />
+    <img src="{{ $imageAfter }}" alt="{{ $altAfter }}" />
   </div>
 </div>

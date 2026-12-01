@@ -1,5 +1,9 @@
+{{- $searchFallback := .Site.Home.RelPermalink -}}
+{{- with site.GetPage "/posts" -}}
+  {{- $searchFallback = .RelPermalink -}}
+{{- end -}}
 <div class="sidebar-actions">
-  <a href="{{ "/posts/" | relLangURL }}"
+  <a href="{{ $searchFallback }}"
      data-action="search"
      aria-label="{{ i18n "search_button_aria" }}"
      title="{{ i18n "search_button_label" }}">

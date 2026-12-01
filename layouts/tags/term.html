@@ -7,7 +7,7 @@
   <header class="page-header">
     <h1 class="page-title">#{{ .Title }}</h1>
     <p class="page-desc">{{ i18n "tags_count_in_term" (dict "Count" (len .Pages)) }}</p>
-    <p><a href="{{ "/tags/" | relLangURL }}" class="back-link">{{ i18n "tags_back_to_all" }}</a></p>
+    <p><a href="{{ "tags/" | relLangURL }}" class="back-link">{{ i18n "tags_back_to_all" }}</a></p>
   </header>
 
   <section class="posts-list">

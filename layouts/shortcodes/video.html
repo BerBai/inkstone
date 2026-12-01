@@ -1,3 +1,8 @@
+{{- $mp4 := partial "local-url.html" (.Get "mp4") -}}
+{{- $webm := partial "local-url.html" (.Get "webm") -}}
+{{- $ogv := partial "local-url.html" (.Get "ogv") -}}
+{{- $poster := partial "local-url.html" (.Get "poster") -}}
+
 {{- if not ($.Page.Store.Get "shortcode-video") }}
   {{- $.Page.Store.Set "shortcode-video" 1 }}
 {{- end }}
@@ -6,13 +11,13 @@
   class="video-js vjs-big-play-centered vjs-fluid"
   data-setup='{
     "controls": {{ .Get "controls" | default true }},
-    {{- with .Get "poster" }}"poster": "{{ . }}", {{- end }}
+    {{- with $poster }}"poster": "{{ . }}", {{- end }}
     "autoplay": {{ .Get "autoplay" | default false }},
     "preload": "auto",
     "loop": {{ .Get "loop" | default false }}
   }'>
-  <source src="{{ .Get "mp4" }}" type="video/mp4"></source>
-  {{- with .Get "webm" }} <source src="{{ . }}" type="video/webm"></source> {{- end }}
-  {{- with .Get "ogv" }} <source src="{{ . }}" type="video/ogv"></source> {{- end }}
+  <source src="{{ $mp4 }}" type="video/mp4">
+  {{- with $webm }} <source src="{{ . }}" type="video/webm"> {{- end }}
+  {{- with $ogv }} <source src="{{ . }}" type="video/ogv"> {{- end }}
   <p class="vjs-no-js">{{ i18n "shortcode_video_no_js" }}</p>
 </video>

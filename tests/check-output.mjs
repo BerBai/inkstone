@@ -28,7 +28,15 @@ walk(root);
 
 function localPathsFromHTML(html) {
   // Hugo --minify strips attribute quotes, so accept quoted AND unquoted values.
-  const attributes = [...html.matchAll(/\b(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g)]
+  // Preserve opening tags (including script src) but remove script/style
+  // bodies: JavaScript strings such as `a.href="..."` are not HTML attributes.
+  const markup = html
+    .replace(/(<script\b[^>]*>)[\s\S]*?(<\/script>)/gi, '$1$2')
+    .replace(/(<style\b[^>]*>)[\s\S]*?(<\/style>)/gi, '$1$2')
+    .replace(/(<pre\b[^>]*>)[\s\S]*?(<\/pre>)/gi, '$1$2')
+    .replace(/(<code\b[^>]*>)[\s\S]*?(<\/code>)/gi, '$1$2')
+    .replace(/<!--[\s\S]*?-->/g, '');
+  const attributes = [...markup.matchAll(/\b(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g)]
     .map((match) => match[1] ?? match[2] ?? match[3]);
   return attributes;
 }
@@ -38,7 +46,11 @@ function checkLocalPath(path, source) {
     // Percent-encoded non-ASCII paths (/tags/%E5%B7%A5%E5%85%B7/) map to UTF-8
     // directory names on disk; decode before the existence check.
     let withoutBase = decodeURIComponent(path.replace(/[?#].*$/, ''));
-    if (basePath !== '/' && withoutBase.startsWith(basePath)) {
+    if (basePath !== '/') {
+      if (!withoutBase.startsWith(basePath)) {
+        problems.push(`path outside baseURL ${path} (referenced by ${source})`);
+        return;
+      }
       withoutBase = withoutBase.slice(basePath.length - 1);
     }
     const candidates = withoutBase.endsWith('/')

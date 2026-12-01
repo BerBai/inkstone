@@ -7,6 +7,9 @@ enableEmoji = true
 enableRobotsTXT = true
 hasCJKLanguage = true
 
+[security.exec]
+  allow = ['^(dart-)?sass$', '^go$', '^git$', '^node$', '^postcss$', '^tailwindcss$']
+
 [languages]
   [languages.en]
     weight = 1

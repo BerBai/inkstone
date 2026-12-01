@@ -1,6 +1,7 @@
 {{- $alt := .Text -}}
 {{- $title := .Title -}}
 {{- $src := .Destination -}}
+{{- $src = partial "local-url.html" $src -}}
 <figure class="figure">
   <a href="{{ $src }}" data-lightbox="{{ $src }}" data-alt="{{ $alt }}">
     <img src="{{ $src }}" alt="{{ $alt }}" loading="lazy" decoding="async">
