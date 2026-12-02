@@ -97,6 +97,17 @@ grep -q 'href=.*/blog/zh-cn/only-zh/' "$ONLY_ZH"
 grep -q '<html lang=zh-cn>' "$WORK/zh-only-current/index.html"
 ! grep -q 'language-switcher' "$WORK/en-only-current/index.html"
 
+echo "==> Asserting right TOC opt-in on generic single pages"
+for page in \
+  "$WORK/example-current/shortcodes-demo/index.html" \
+  "$WORK/example-current/zh-cn/shortcodes-demo/index.html"; do
+  grep -Eq 'class="?has-toc"?' "$page" || { echo "missing has-toc: $page"; exit 1; }
+  grep -Eq '<nav class="?toc"?' "$page" || { echo "missing TOC nav: $page"; exit 1; }
+  grep -q 'toc-link' "$page" || { echo "missing TOC links: $page"; exit 1; }
+done
+! grep -Eq '<nav class="?toc"?' "$WORK/example-current/about/index.html" \
+  || { echo 'about page unexpectedly rendered a TOC'; exit 1; }
+
 echo "==> Asserting all 27 shortcode contracts"
 ALL_PAGE="$WORK/all-shortcodes-current/index.html"
 for marker in \

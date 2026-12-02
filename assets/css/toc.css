@@ -42,6 +42,9 @@
   gap: var(--space-2);     /* 8px between bars */
 
   width: calc(var(--toc-bar-h2) + var(--space-6)); /* 24 + 24 = 48px collapsed */
+  max-height: calc(100vh - 2 * var(--space-6));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: var(--space-3) var(--space-4);          /* 12px 16px */
 
   /* Background hidden in collapsed state; appears on expand. */
