@@ -27,7 +27,7 @@
     // 05-04-theme-broadcast: re-render every .mermaid block when theme.js
     // fires `themechange`. We restore each element's source from data-text,
     // strip mermaid's `data-processed` marker so it re-renders, then run
-    // again. See .trellis/spec/themed-components.md.
+    // again.
     document.addEventListener("themechange", async (e) => {
       const theme = e.detail && e.detail.theme === "dark" ? "dark" : "light";
       const blocks = document.querySelectorAll(".mermaid");
@@ -111,3 +111,5 @@
   <script src="{{ .RelPermalink }}"></script>
   {{- end }}
 {{- end }}
+
+{{- partial "little-guy.html" . }}

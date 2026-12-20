@@ -50,3 +50,49 @@
   clipboardjsVersion = "2.0.11"
   tippyVersion = "6.3.7"
   popperVersion = "2.11.8"
+
+[params.littleGuy]
+  enabled = false
+  skin = "default"
+  scope = ["home", "posts"]
+  selector = ".content h1, .content h2, .content h3, .content h4, .content h5, .content h6, .content p, .content li, .content blockquote, .content dt, .content dd, .content figcaption"
+  start = ".content h1"
+  size = 0.85
+  energy = 0.25
+  adventure = 0.2
+  draggable = true
+  reducedMotion = "respect"
+  zIndex = 30
+  everyLine = true
+  lazy = true
+
+  [params.littleGuy.calendar]
+    enabled = false
+    timeZone = "Asia/Shanghai"
+    fallback = "default"
+    priority = [
+      "winter-solstice", "spring-festival", "lantern-festival", "mid-autumn",
+      "dragon-boat", "qixi", "double-ninth", "qingming", "new-year",
+      "valentines-day", "national-day", "labor-day", "childrens-day",
+      "halloween", "christmas",
+    ]
+
+  [params.littleGuy.behaviors]
+    climb = true
+    jump = true
+    sit = true
+    hopOff = true
+    cursor = true
+    dropIn = true
+    fidget = true
+    hook = true
+    swing = true
+    ragdoll = true
+    panic = true
+    startle = true
+    cartwheel = true
+    sprint = true
+    trip = true
+    slide = true
+    dizzy = true
+    brace = true

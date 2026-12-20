@@ -13,6 +13,7 @@
 - 🎨 **Tailwind v4** — 通过 Hugo 0.128+ 内建 `css.TailwindCSS`，无需独立构建步骤
 - 🔍 **Pagefind 搜索** — 内置 `⌘K` modal，搜索索引按需启用
 - 🌓 **深色模式** — 尊重 `prefers-color-scheme`，切换持久化到 `localStorage`
+- 🎄 **可选文章小人** — 全年 16 套节日皮肤，按日期自动换装，跟随正文排版并支持减少动态效果
 
 ## 稳定契约
 
@@ -227,6 +228,181 @@ UI 字符串在 `themes/inkstone/i18n/en.toml` 和 `zh-cn.toml`，需要新增�
 - **Media**: `figure`, `image-compare`, `gallery`, `video`, `youtube`, `bilibili`, `song`, `swiper`
 - **Diagrams**: `antv-g2`（fenced codeblock 支持 mermaid / markmap，自动识别）
 - **External**: `iframe`（带主题桥接）, `douban-card`, `wechat-qr`
+
+## 文章小人（Little Guy）
+
+主题内置一个可选的阅读陪伴角色。他站在正文的文字行上，会跟随排版和页面滚动，也可以被拿起拖动。该功能默认关闭，只有站点显式启用后才会输出配置、模块脚本和侧栏按钮。
+
+### 启用与范围
+
+```toml
+[params.littleGuy]
+  enabled = true
+  skin = "default"             # 关闭自动日历时使用的固定皮肤
+  scope = ["home", "posts"]
+
+  [params.littleGuy.calendar]
+    enabled = true             # 按日期自动选择全年皮肤
+    timeZone = "Asia/Shanghai"
+    fallback = "default"
+```
+
+`scope` 决定哪些页面加载小人：`home` 匹配首页，`posts` 匹配 `posts` section，`page` 匹配没有 section 的普通页面，`all` 匹配全部页面；也可以只写一个字符串。对单个页面关闭时，在 front matter 加：
+
+```yaml
+littleGuy: false
+```
+
+站点必须先设置 `enabled = true`；单页的 `littleGuy: false` 只会关闭当前页面。
+
+常用配置如下；主题默认配置见 [`hugo.toml`](./hugo.toml)，运行时回退值见 [`core/config.js`](./assets/js/little-guy/core/config.js)：
+
+| 参数 | 作用 |
+| --- | --- |
+| `selector` / `start` | 小人可站立的正文元素，以及初始落点 |
+| `skin` | 手动模式使用的皮肤；`calendar.enabled = true` 时由日历接管 |
+| `calendar` | 全年节日皮肤日历，字段见下文 |
+| `size` | 角色缩放，范围 `0.5`–`3` |
+| `energy` / `adventure` | 精力偏向日常动作的节奏；`adventure` 控制攀爬、跳跃等探索行为的频率 |
+| `draggable` | 是否允许拿起和拖动角色 |
+| `reducedMotion` | `respect` 尊重系统“减少动态效果”设置；`ignore` 强制播放动作 |
+| `zIndex` | 画布层级，默认 `30`，低于目录和弹窗 |
+| `everyLine` | 是否允许站在空行上，默认 `true` |
+| `lazy` | 空闲时初始化；设为 `false` 可立即初始化 |
+| `color` | 可选的轮廓 CSS 颜色；留空时使用固定的墨色轮廓，不随明暗主题反转 |
+| `behaviors` | 分别开关各自主行为，完整键名见下 |
+
+`behaviors` 包含全部 22 项：`climb`、`jump`、`sit`、`hopOff`、`cursor`、`dropIn`、`cartwheel`、`sprint`、`trip`、`hook`、`swing`、`ragdoll`、`slide`、`dizzy`、`panic`、`fidget`、`startle`、`brace`、`talk`、`poke`、`call`、`skittish`。默认全部开启。其中 `talk`、`poke`、`call`、`skittish` 分别控制自言自语、戳一戳、双击页面跑来和快速划过受惊；`cursor` 控制看向鼠标，`dropIn` 控制开场降落伞；双击下方目标时的撑伞飘落属于 `call`。
+
+### 开场与日常动作
+
+开启 `dropIn` 时，小墨会撑着完整的红白纸伞从视口内飘下来，左右轻摆并悬在圣诞帽上方；落地后先挥手打招呼，再进入随机日常循环。`start` 指定的行如果离视口顶部太近、放不下整套降落伞和足够的下落空间，开场会改落在它下方有余量的可见行；没有其他行时仍回到指定行。
+
+待机时会按精力和行为开关，从散步、跑步、坐下、挥手、伸懒腰、跳舞六种动作中随机选择下一步。坐下会先走到较近的行尾；`sprint`、`sit` 或 `fidget` 关闭后，对应动作不再进入候选。攀爬、跳跃、吊钩、侧手翻和零散小动作仍默认开启，但以低概率穿插，保持六种日常动作是主要节奏。
+
+### 互动与动作
+
+小墨会随机眨眼，并在平静时偶尔望向鼠标（`cursor`）。每 15–31 秒，他会在安静的状态下偶尔自言自语一句（`talk`），气泡会避开正文文字并自动消失。
+
+- **戳一戳**（`poke`）：短按角色会跳起、冒出爱心并随机回话。按住并拖动仍是拎起与投掷，不会误触发戳一戳；触摸操作遵循相同的短按与拖动区分。
+- **双击页面**（`call`）：双击任意非交互区域，小墨会跑向该处并回话；目标是明显更低的文字行时，他会撑开红、纸白、金色的降落伞横移飘落，落地后回话，向上或同高度仍沿正文跑跳。链接、按钮、输入框等交互控件保留原生双击行为；双击角色本身按两次戳一戳处理。
+- **快速划过**（`skittish`）：鼠标以较快速度从小墨身边掠过时，他会朝反方向受惊跳开；慢速移动或直接经过角色命中区不会触发。
+- **围巾**：红围巾会随走路、跑步、空中、跳舞、伸懒腰、打喷嚏和睡眠动作飘动；开启“减少动态效果”时保持静止。
+- **动作**：打招呼（`greet`，回“你好呀！”）、挥手（`wave`）、跳一跳（`jump`）、跳舞（`dance`，冒音符）、看书（`read`，捧书）、打喷嚏（`sneeze`）、哄睡（`sleep`，冒 z）、叫醒（`wake`）、爬字边（`climb`）、钩索（`hook`）、戳一戳（`poke`）、跑向目标（`runTo`）、走到目标（`walkTo`）、坐下（`sit`）、侧手翻（`cartwheel`）、冲刺（`sprint`）和自定义气泡（`say`）。`sleep()` 不传时长会一直睡到被叫醒；`wake()` 或新命令会取消当前动作并让原 Promise 返回 `false`。
+
+### 自动节日日历
+
+`calendar.enabled = true` 时，页面加载会按 `timeZone` 对应的民用日期选择当天皮肤。角色跨过当地午夜后自动换装；页面恢复可见、重新获得焦点以及最多每 6 小时也会重新核对，因此休眠或后台节流后仍能追上日期。
+
+`timeZone` 接受 IANA 时区名，默认 `Asia/Shanghai`；无效值会回退到上海时区。固定公历节日直接按当地月日判断，春节、元宵、端午、七夕、中秋、重阳使用 `Intl` 的中国农历（并排除闰月），清明和冬至按太阳黄经计算当地交节日。`fallback` 是没有节日时的全年日常皮肤，默认 `default`。
+
+多个节日落在同一天时按 `priority` 取第一个可用节日；未列出的节日会按默认顺序补在后面。默认优先级为：
+
+```toml
+priority = [
+  "winter-solstice", "spring-festival", "lantern-festival", "mid-autumn",
+  "dragon-boat", "qixi", "double-ninth", "qingming", "new-year",
+  "valentines-day", "national-day", "labor-day", "childrens-day",
+  "halloween", "christmas",
+]
+```
+
+只有已注册的皮肤才能被选中；缺少对应节日皮肤时会继续尝试下一项，最后使用 `fallback`。
+
+全年内置皮肤如下，共 16 套：
+
+| 皮肤 ID | 显示日期 |
+| --- | --- |
+| `default` | 其他日期，全年日常 |
+| `new-year` | 1 月 1–3 日 |
+| `spring-festival` | 除夕至正月初七 |
+| `lantern-festival` | 正月十四至十六 |
+| `valentines-day` | 2 月 14 日 |
+| `qingming` | 清明交节日及前后各一天 |
+| `labor-day` | 5 月 1–3 日 |
+| `childrens-day` | 6 月 1 日 |
+| `dragon-boat` | 五月初四至初六 |
+| `qixi` | 七月初七 |
+| `mid-autumn` | 八月十四至十六 |
+| `national-day` | 10 月 1–3 日 |
+| `double-ninth` | 九月初九 |
+| `halloween` | 10 月 30–31 日 |
+| `winter-solstice` | 冬至交节当天 |
+| `christmas` | 12 月 20–26 日 |
+
+### 配置校验
+
+页面配置会先校验类型、有限数值、数值范围、皮肤名、行为名和日历字段。发现错误时，浏览器控制台输出以 `[inkstone] little-guy configuration:` 开头的警告，并使用该字段的默认值；`size`、`energy`、`adventure` 和 `zIndex` 超出范围时会钳制到有效区间。初始化时未知皮肤会回退到已注册的 `default`（没有它时使用第一个已注册皮肤）；运行时 `set({ skin })` 遇到未知名称则保留当前皮肤。无效的时区、回退皮肤和节日 ID 也会被忽略或回退。
+
+配置 JSON 无法解析时同样会输出警告并回到完整默认值。`set({ size })` 收到非有限数值时会保留当前尺寸。`set({ ... })` 的其他字段沿用同一套校验规则。
+
+### 声明式皮肤
+
+内置皮肤由 `defineSkin()` 编译。每个配饰可以放在独立模块中，声明 `id`、`label`、`slot`、`anchor`、`priority`、`requires`、`headroom`、`createState`、`updateMotion` 和一个或多个 `layers`。例如：
+
+```js
+import { drawBody } from "../accessories/body.js";
+import { defineSkin } from "../core/skin-definition.js";
+
+const winter = defineSkin({
+  id: "winter",
+  label: "Winter",
+  season: "winter",
+  body: drawBody,
+  accessories: [{
+    id: "snow-crown",
+    label: "雪冠",
+    slot: "headwear",
+    anchor: "head",
+    priority: 10,
+    requires: [],
+    headroom: ({ S }) => 2 * S,
+    createState: () => ({ crown: { tilt: 0 } }),
+    updateMotion: ({ motion, dt, reduce }) => {
+      if (reduce) motion.crown.tilt = 0;
+      else motion.crown.tilt *= Math.max(0, 1 - 8 * dt);
+    },
+    layers: [
+      { stage: "headwear", order: 10, draw: drawSnowCrown },
+    ],
+  }],
+});
+```
+
+`body` 和每层的 `draw` 是必需函数。`slot` 是配饰占用的唯一槽位，`anchor` 是供组合和调试读取的附着点（省略时等于 `slot`）；`priority` 默认 `0`。`requires` 可以写字符串或数组。`headroom` 数字或 `({ S }) => number` 函数均可，参与编译后皮肤的头顶空间计算。`createState({ S })` 返回的状态片段会浅合并，`updateMotion(context)` 推进这些片段；不需要动作的静态配饰可以省略这两个函数。
+
+绘制层按 `stage` 分组，可用阶段为 `behind`、`neckwear`、`chest`、`headwear`、`charm`、`handheld`，对应编译后的 `drawBehind`、`drawNeckwear`、`drawChest`、`drawHeadwear`、`drawCharm`、`drawHandheld`。同阶段先按 `order` 排序，再按配饰和层的声明顺序执行。引擎完整顺序为后景、骨架、颈部服饰、身体、胸前配饰、头部、头饰、挂饰、手持物；围巾尾、背包和伞等配饰因此能分别落在身体前后。
+
+组合规则如下：
+
+- `enabled: false` 的配饰不参与皮肤。同一槽位只保留 `priority` 最高的配饰；优先级相同时保留先声明的一个，并把丢弃记录写入编译结果的 `diagnostics.conflicts`。
+- 槽位确定后检查 `requires`。缺少已选依赖的配饰会被裁掉，并重复检查连锁依赖；记录位于 `diagnostics.missingDependencies`。
+- 编译结果保留只读的 `accessories`、`anchors`、`layers`、`diagnostics`、`headroom`、`createState`、`updateMotion`，并按有配饰的阶段生成绘制钩子。`skins/index.js` 是唯一内置清单，控制器通过 `registerSkins(builtInSkins)` 注册；`registerSkin()` 拒绝未经 `defineSkin()` 编译的对象。
+
+### 模块布局
+
+```text
+assets/js/little-guy/
+├── core/          # 引擎、配置校验、节日日历、配色、日常动作选择、皮肤编译与注册
+├── accessories/   # 共享身体、圣诞与全年节日头饰/服饰/手持物、围巾、铃铛
+├── skins/         # 16 套全年皮肤及唯一内置清单
+└── index.js       # Hugo 配置、自动日历、注册、开关与主题同步
+```
+
+节日配件拆在 `festival-headwear.js`、`festival-wear.js`、`festival-handheld.js` 和共享的 `scarf.js` 中，由各皮肤组合；圣诞皮肤组合红白圣诞帽、红围巾和依赖帽尖的金色铃铛，日常皮肤不带配饰。新增内置皮肤时，从 `skins/` 导出 `defineSkin()` 结果，再加入 `skins/index.js` 的 `builtInSkins`。示例站点提供 `05-character.md` / `05-character.zh-cn.md`（访问 `/little-guy/`）以及 `little-guy-demo` shortcode，可预览自动节日、全部 16 套皮肤、尺寸、动作按钮、明暗主题和减少动态效果。
+
+### 运行时
+
+控制器可用作 `window.inkstoneLittleGuy`：
+
+- `enable()`、`disable()` 和 `toggle()` 控制当前页面开关；关闭时销毁画布并停止日历定时检查。
+- `refresh()` 重新测量正文行和画布。
+- `set({ skin, size, color, everyLine, behaviors, calendar, ... })` 更新运行时选项。未知皮肤或无效 `size` 会输出警告并保留当前值；改变尺寸会销毁角色并按新比例重建。
+- `set({ skin: "mid-autumn" })` 会选择固定皮肤并关闭自动日历；`set({ calendar: { enabled: true } })` 会恢复自动模式并立即应用当天节日。同一调用中显式传入 `calendar.enabled: true` 时，以自动模式为准。
+- `skins()` 返回所有已注册皮肤的 `id`、`label`、`season` 和 `accessories` 摘要。
+- `actions()` 返回可调用动作的白名单：`greet`、`wave`、`jump`、`dance`、`read`、`sneeze`、`sleep`、`wake`、`climb`、`poke`、`runTo`、`walkTo`、`sit`、`cartwheel`、`hook`、`sprint`、`say`。
+- `action(name, ...args)` 调用白名单中的动作；未知名称或角色已关闭时返回 `false`。多数动作返回完成时解析为 `true` 或 `false` 的 Promise，`say()` 在气泡消失时解析，`poke()` 与 `wake()` 直接返回布尔值。
+- `state()` 返回 `enabled`、`initialized`、当前 `skin`、`size`、引擎状态，以及 `calendar` 的 `enabled`、`timeZone`、`fallback`、`priority`、`holiday`、`label` 和 `date`。引擎状态包含当前 `action`（如 `stand`、`walk`、`dance`、`sleep`）和 `sleeping` 布尔值。
 
 ## 自定义
 

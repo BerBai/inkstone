@@ -29,6 +29,45 @@ Site params:
   `APlayerVersion`, `metingjsVersion`, `metingApi`, `clipboardjsVersion`,
   `tippyVersion`, and `popperVersion`.
 
+Little Guy params (`params.littleGuy`):
+
+- `enabled` — opt-in switch; defaults to `false`.
+- `skin` — fixed skin used when the automatic calendar is off; defaults to
+  `default`. Registered built-ins cover the 16 year-round skins documented in
+  the README.
+- `calendar` — optional automatic holiday calendar object:
+  `enabled` (defaults to `false`), `timeZone` (defaults to `Asia/Shanghai`),
+  `fallback` (defaults to `default`), and `priority` (holiday IDs ordered by
+  preference). When enabled, it selects the skin for the local civil date,
+  updates after midnight and when a page returns to the foreground, and adds
+  `calendar` fields to `state()`.
+- `scope` — `home`, section name (for example `posts`), `page`, or `all`;
+  accepts a string or slice. Defaults to `["home", "posts"]`.
+- `selector`, `start`, `size`, `energy`, `adventure`, `draggable`,
+  `reducedMotion`, `zIndex`, `everyLine`, `lazy`, `color`, and `behaviors` —
+  layout, motion, interaction, appearance, and loading controls documented in
+  the README. `behaviors` accepts the 22 boolean keys `climb`, `jump`, `sit`,
+  `hopOff`, `cursor`, `dropIn`, `cartwheel`, `sprint`, `trip`, `hook`, `swing`,
+  `ragdoll`, `slide`, `dizzy`, `panic`, `fidget`, `startle`, `brace`, `talk`,
+  `poke`, `call`, and `skittish`; all default to `true`. `talk`, `poke`,
+  `call`, and `skittish` control self-talk, poke reactions, running to a
+  double-click, and hopping away from a fast cursor pass.
+  With `dropIn`, the opening uses the red, paper-white, and gold parachute,
+  lands with a greeting wave, then rotates through six daily actions: walk,
+  run, sit, wave, stretch, and dance. Exploration remains enabled and
+  low-frequency. If the configured `start` line has no room for the full
+  opening descent, the engine uses the next visible line with room.
+  The controller exposes `actions()` with the 17-name whitelist and
+  `action(name, ...args)` to run them; unknown names or a disabled character
+  return `false`. A short press pokes the character (hop, heart, reply) while
+  a drag still picks him up, a double-click on a non-interactive page area
+  calls him over, and `state().engine` reports `action` and `sleeping`.
+
+A page can opt out with the boolean front matter value `littleGuy: false`.
+Site-level `enabled = true` remains required.
+Invalid field values warn in the browser console and fall back to the field's
+default; invalid configuration JSON falls back to all defaults.
+
 Language params:
 
 - `description` — recommended for metadata and RSS.
@@ -100,9 +139,26 @@ Site authors may rely on:
 - `data-theme="light|dark"` on `<html>`.
 - The `themechange` custom event with `detail.theme = "light|dark"`.
 - The theme `localStorage` key `theme` (`light` or `dark`).
+- When `params.littleGuy.enabled` and the page scope allow it, the sidebar
+  includes a character toggle whose `aria-pressed` value reflects the active
+  state. Disabling destroys the character canvas and restores the cursor;
+  enabling creates it again.
+- The character responds to `themechange` and recalculates accessory colors
+  for the active `light` or `dark` palette. Its paper fill and ink outline
+  stay fixed so the silhouette never inverts.
+- With `littleGuy.reducedMotion = "respect"`, system reduced-motion preferences
+  stop character movement and accessories remain in a static pose.
+- `window.inkstoneLittleGuy` exposes `enable()`, `disable()`, `toggle()`,
+  `refresh()`, `set(options)`, `skins()`, and `state()`. Built-in `set({ skin })`
+  accepts any registered year-round skin; an unknown runtime skin is ignored
+  with a warning. Selecting a fixed skin disables the automatic calendar, and
+  `set({ calendar: { enabled: true } })` restores it. Changing `size` destroys
+  and recreates the character. `skins()` returns registered `id`, `label`,
+  `season`, and `accessories` summaries; `state().calendar` exposes the active
+  calendar mode, time zone, fallback, priority, holiday, label, and date.
 
-Internal class names, DOM nesting, asset fingerprints, and JS module APIs may
-change. Do not target them from new code.
+Internal class names, DOM nesting, asset fingerprints, module file paths, and
+non-controller JS APIs may change. Do not target them from new code.
 
 ## Assets and i18n
 
@@ -114,6 +170,17 @@ change. Do not target them from new code.
   in lockstep. Missing translations in a new language fall back through Hugo's
   normal i18n behavior.
 - `data/` files and files under `partials/shortcode_*.html` are internal.
+- The little-guy modules are split into `core/`, `accessories/`, and `skins/`
+  under `assets/js/little-guy/`. Theme development uses `defineSkin()` from
+  `core/skin-definition.js`; accessories declare `slot`, `anchor`, `priority`,
+  `requires`, `headroom`, optional `createState` / `updateMotion`, and draw
+  `layers` with a `stage` and `order`. Available stages are `behind`,
+  `neckwear`, `chest`, `headwear`, `charm`, and `handheld`. The compiler resolves slot conflicts by
+  priority, prunes accessories with missing dependencies, sorts layers, merges
+  state and motion, and sums headroom. `skins/index.js` is the single built-in
+  skin manifest, registered by the controller. These module paths and compiler
+  inputs are extension points for theme development, not site-level override
+  points.
 
 ## Upgrade notes
 

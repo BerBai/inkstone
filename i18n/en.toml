@@ -109,6 +109,12 @@ other = "Toggle theme"
 [sidebar_theme_label]
 other = "Theme"
 
+[sidebar_toggle_little_guy]
+other = "Toggle little guy"
+
+[sidebar_little_guy_label]
+other = "Little guy"
+
 [sidebar_rss_aria]
 other = "Subscribe via RSS"
 

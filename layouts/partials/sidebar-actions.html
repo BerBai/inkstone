@@ -50,5 +50,12 @@
     <span class="theme-icon theme-icon--moon">{{ partial "icon.html" "moon" }}</span>
     <span class="theme-icon theme-icon--sun">{{ partial "icon.html" "sun" }}</span>
   </button>
+  {{- if partial "little-guy-allowed.html" . }}
+  <button type="button" id="little-guy-toggle"
+          aria-label="{{ i18n "sidebar_toggle_little_guy" }}" title="{{ i18n "sidebar_little_guy_label" }}"
+          aria-pressed="true" data-action="little-guy">
+    {{ partial "icon.html" "little-guy" }}
+  </button>
+  {{- end }}
   {{ partial "language-switcher.html" . }}
 </div>

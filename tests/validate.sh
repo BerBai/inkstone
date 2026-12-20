@@ -132,6 +132,10 @@ if [[ "$malformed_status" -eq 0 ]]; then
 fi
 grep -q 'ERROR' "$WORK/malformed.log"
 
+echo "==> Checking Little Guy configuration and skin composition"
+node "$THEME_ROOT/tests/little-guy-check.mjs" "$NODE_DIR/node_modules" "$THEME_ROOT"
+node "$THEME_ROOT/tests/little-guy-interactions.mjs" "$NODE_DIR/node_modules" "$THEME_ROOT"
+
 echo "==> Generating Pagefind index and running browser checks"
 pagefind --site "$WORK/example-current"
 node "$THEME_ROOT/tests/browser-check.mjs" "$NODE_DIR/node_modules" "$WORK/example-current" "/blog/"

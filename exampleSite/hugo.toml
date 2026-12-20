@@ -110,3 +110,12 @@ hasCJKLanguage = true
   clipboardjsVersion         = "2.0.11"
   tippyVersion               = "6.3.7"
   popperVersion              = "2.11.8"
+
+[params.littleGuy]
+  enabled = true
+  skin = "default"
+
+  [params.littleGuy.calendar]
+    enabled = true
+    timeZone = "Asia/Shanghai"
+    fallback = "default"

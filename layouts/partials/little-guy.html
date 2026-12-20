@@ -1,0 +1,114 @@
+{{- if partial "little-guy-allowed.html" . -}}
+  {{- $defaults := dict
+    "enabled" false
+    "skin" "default"
+    "scope" (slice "home" "posts")
+    "selector" ".content h1, .content h2, .content h3, .content h4, .content h5, .content h6, .content p, .content li, .content blockquote, .content dt, .content dd, .content figcaption"
+    "start" ".content h1"
+    "size" 0.85
+    "energy" 0.25
+    "adventure" 0.2
+    "draggable" true
+    "reducedMotion" "respect"
+    "zIndex" 30
+    "everyLine" true
+    "lazy" true
+  -}}
+  {{- $behaviorDefaults := dict
+    "climb" true
+    "jump" true
+    "sit" true
+    "hopOff" true
+    "cursor" true
+    "dropIn" true
+    "cartwheel" true
+    "sprint" true
+    "trip" true
+    "hook" true
+    "swing" true
+    "ragdoll" true
+    "slide" true
+    "dizzy" true
+    "panic" true
+    "fidget" true
+    "startle" true
+    "brace" true
+    "talk" true
+    "poke" true
+    "call" true
+    "skittish" true
+  -}}
+  {{- $siteConfig := site.Params.littleGuy | default dict -}}
+  {{- $cfg := merge $defaults $siteConfig -}}
+  {{- $calendarSource := index $cfg "calendar" | default dict -}}
+  {{- $calendarTimeZone := index $calendarSource "timezone" | default "Asia/Shanghai" -}}
+  {{- $calendarFallback := index $calendarSource "fallback" | default "default" -}}
+  {{- $calendarPriority := index $calendarSource "priority" -}}
+  {{- if not (reflect.IsSlice $calendarPriority) -}}
+    {{- $calendarPriority = slice
+      "winter-solstice" "spring-festival" "lantern-festival" "mid-autumn"
+      "dragon-boat" "qixi" "double-ninth" "qingming" "new-year"
+      "valentines-day" "national-day" "labor-day" "childrens-day"
+      "halloween" "christmas"
+    -}}
+  {{- end -}}
+  {{- $calendarConfig := dict
+    "enabled" (index $calendarSource "enabled" | default false)
+    "timeZone" $calendarTimeZone
+    "fallback" $calendarFallback
+    "priority" $calendarPriority
+  -}}
+  {{- $behaviorSource := merge $behaviorDefaults ($siteConfig.behaviors | default dict) -}}
+  {{- $behaviorConfig := dict
+    "climb" (index $behaviorSource "climb")
+    "jump" (index $behaviorSource "jump")
+    "sit" (index $behaviorSource "sit")
+    "hopOff" (index $behaviorSource "hopoff")
+    "cursor" (index $behaviorSource "cursor")
+    "dropIn" (index $behaviorSource "dropin")
+    "cartwheel" (index $behaviorSource "cartwheel")
+    "sprint" (index $behaviorSource "sprint")
+    "trip" (index $behaviorSource "trip")
+    "hook" (index $behaviorSource "hook")
+    "swing" (index $behaviorSource "swing")
+    "ragdoll" (index $behaviorSource "ragdoll")
+    "slide" (index $behaviorSource "slide")
+    "dizzy" (index $behaviorSource "dizzy")
+    "panic" (index $behaviorSource "panic")
+    "fidget" (index $behaviorSource "fidget")
+    "startle" (index $behaviorSource "startle")
+    "brace" (index $behaviorSource "brace")
+    "talk" (index $behaviorSource "talk")
+    "poke" (index $behaviorSource "poke")
+    "call" (index $behaviorSource "call")
+    "skittish" (index $behaviorSource "skittish")
+  -}}
+  {{- $scope := $cfg.scope -}}
+  {{- if not (reflect.IsSlice $scope) -}}
+    {{- $scope = slice $scope -}}
+  {{- end -}}
+  {{- $config := dict
+    "enabled" $cfg.enabled
+    "skin" $cfg.skin
+    "scope" $scope
+    "selector" $cfg.selector
+    "start" $cfg.start
+    "size" $cfg.size
+    "energy" $cfg.energy
+    "adventure" $cfg.adventure
+    "draggable" $cfg.draggable
+    "reducedMotion" (index $cfg "reducedmotion")
+    "zIndex" (index $cfg "zindex")
+    "everyLine" (index $cfg "everyline")
+    "lazy" $cfg.lazy
+    "color" (index $cfg "color")
+    "calendar" $calendarConfig
+    "behaviors" $behaviorConfig
+  -}}
+  <script id="little-guy-config" type="application/json">{{ $config | jsonify | safeJS }}</script>
+  {{- $js := resources.Get "js/little-guy/index.js"
+    | js.Build (dict "targetPath" "js/little-guy.js" "minify" true)
+    | fingerprint
+  -}}
+  <script type="module" src="{{ $js.RelPermalink }}" defer></script>
+{{- end -}}

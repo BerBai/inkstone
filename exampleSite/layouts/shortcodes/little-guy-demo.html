@@ -1,0 +1,109 @@
+{{- $zh := eq .Page.Language.Lang "zh-cn" -}}
+<div class="little-guy-demo" data-little-guy-demo
+     data-label-auto="{{ if $zh }}自动节日{{ else }}Automatic calendar{{ end }}"
+     data-label-skin="{{ if $zh }}皮肤{{ else }}Skin{{ end }}"
+     data-label-size="{{ if $zh }}尺寸{{ else }}Size{{ end }}"
+     data-label-mode="{{ if $zh }}模式{{ else }}Mode{{ end }}"
+     data-label-action="{{ if $zh }}动作{{ else }}Action{{ end }}"
+     data-text-auto="{{ if $zh }}自动{{ else }}Auto{{ end }}"
+     data-text-fixed="{{ if $zh }}固定{{ else }}Fixed{{ end }}">
+  <div role="group" aria-label="{{ if $zh }}小人皮肤{{ else }}Character skin{{ end }}">
+    <button type="button" data-guy-calendar aria-pressed="true" data-label-auto>{{ if $zh }}自动节日{{ else }}Automatic calendar{{ end }}</button>
+    <span data-guy-skin-list></span>
+  </div>
+  <div role="group" aria-label="{{ if $zh }}小人尺寸{{ else }}Character size{{ end }}">
+    <button type="button" data-guy-size="0.7" aria-pressed="false">{{ if $zh }}小{{ else }}Small{{ end }}</button>
+    <button type="button" data-guy-size="0.85" aria-pressed="true">{{ if $zh }}标准{{ else }}Standard{{ end }}</button>
+    <button type="button" data-guy-size="1.1" aria-pressed="false">{{ if $zh }}大{{ else }}Large{{ end }}</button>
+  </div>
+  <div role="group" aria-label="{{ if $zh }}小人动作{{ else }}Character actions{{ end }}">
+    <button type="button" data-guy-action="greet">{{ if $zh }}打招呼{{ else }}Say hello{{ end }}</button>
+    <button type="button" data-guy-action="jump">{{ if $zh }}跳一跳{{ else }}Jump{{ end }}</button>
+    <button type="button" data-guy-action="dance">{{ if $zh }}跳舞{{ else }}Dance{{ end }}</button>
+    <button type="button" data-guy-action="read">{{ if $zh }}看书{{ else }}Read{{ end }}</button>
+    <button type="button" data-guy-action="sneeze">{{ if $zh }}打喷嚏{{ else }}Sneeze{{ end }}</button>
+    <button type="button" data-guy-action="sleep">{{ if $zh }}哄睡{{ else }}Sleep{{ end }}</button>
+    <button type="button" data-guy-action="wake">{{ if $zh }}叫醒{{ else }}Wake{{ end }}</button>
+    <button type="button" data-guy-action="poke">{{ if $zh }}戳一戳{{ else }}Poke{{ end }}</button>
+  </div>
+  <p data-guy-demo-status aria-live="polite"></p>
+</div>
+<script>
+(() => {
+  const root = document.currentScript?.previousElementSibling;
+  if (!root) return;
+  const status = root.querySelector("[data-guy-demo-status]");
+  const skinList = root.querySelector("[data-guy-skin-list]");
+  const englishLabels = {
+    default: "Everyday",
+    "new-year": "New Year",
+    "spring-festival": "Spring Festival",
+    "lantern-festival": "Lantern Festival",
+    "valentines-day": "Valentine's Day",
+    qingming: "Qingming",
+    "labor-day": "Labor Day",
+    "childrens-day": "Children's Day",
+    "dragon-boat": "Dragon Boat",
+    qixi: "Qixi",
+    "mid-autumn": "Mid-Autumn",
+    "national-day": "National Day",
+    "double-ninth": "Double Ninth",
+    halloween: "Halloween",
+    "winter-solstice": "Winter Solstice",
+    christmas: "Christmas",
+  };
+  let populated = false;
+
+  function populate(api) {
+    if (populated || !skinList) return;
+    const language = document.documentElement.lang || "";
+    for (const skin of api.skins()) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.guySkin = skin.id;
+      button.textContent = /^en/i.test(language) ? englishLabels[skin.id] || skin.label : skin.label;
+      skinList.appendChild(button);
+    }
+    populated = true;
+  }
+
+  function sync() {
+    const api = window.inkstoneLittleGuy;
+    if (!api) return;
+    populate(api);
+    const state = api.state();
+    root.querySelector("[data-guy-calendar]").setAttribute("aria-pressed", String(state.calendar.enabled));
+    root.querySelectorAll("[data-guy-skin]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.guySkin === state.skin));
+    });
+    root.querySelectorAll("[data-guy-size]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(Number(button.dataset.guySize) === state.size));
+    });
+    const mode = state.calendar.enabled
+      ? `${root.dataset.textAuto}${state.calendar.label ? ` · ${state.calendar.label}` : ""}`
+      : root.dataset.textFixed;
+    const action = state.engine?.action || "—";
+    status.textContent = `${root.dataset.labelSkin}: ${state.skin} · ${root.dataset.labelSize}: ${state.size} · ${root.dataset.labelMode}: ${mode} · ${root.dataset.labelAction}: ${action}`;
+  }
+
+  root.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    const api = window.inkstoneLittleGuy;
+    if (!button || !api) return;
+    if (button.dataset.guyAction) {
+      const result = api.action(button.dataset.guyAction);
+      if (result && typeof result.then === "function") result.then(sync);
+      sync();
+      return;
+    }
+    if (button.hasAttribute("data-guy-calendar")) api.set({ calendar: { enabled: true } });
+    if (button.dataset.guySkin) api.set({ skin: button.dataset.guySkin });
+    if (button.dataset.guySize) api.set({ size: Number(button.dataset.guySize) });
+    sync();
+  });
+
+  document.addEventListener("DOMContentLoaded", sync, { once: true });
+  window.addEventListener("load", sync, { once: true });
+  window.setInterval(() => { if (!document.hidden) sync(); }, 350);
+})();
+</script>

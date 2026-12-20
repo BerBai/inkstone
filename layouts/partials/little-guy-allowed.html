@@ -1,0 +1,17 @@
+{{- $allowed := false -}}
+{{- $defaults := dict "enabled" false "scope" (slice "home" "posts") -}}
+{{- $cfg := merge $defaults (site.Params.littleGuy | default dict) -}}
+{{- if and $cfg.enabled (ne .Params.littleGuy false) -}}
+  {{- $scope := $cfg.scope -}}
+  {{- if not (reflect.IsSlice $scope) -}}
+    {{- $scope = slice $scope -}}
+  {{- end -}}
+  {{- $kind := "page" -}}
+  {{- if .IsHome -}}
+    {{- $kind = "home" -}}
+  {{- else if .Section -}}
+    {{- $kind = .Section -}}
+  {{- end -}}
+  {{- $allowed = or (in $scope "all") (in $scope $kind) -}}
+{{- end -}}
+{{- return $allowed -}}

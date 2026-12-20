@@ -169,6 +169,16 @@ html {
   height: 18px;
 }
 
+/* The character toggle uses aria-pressed as its visible on/off state. */
+.sidebar-actions [data-action="little-guy"][aria-pressed="false"] {
+  color: var(--color-fg-subtle);
+}
+
+.sidebar-actions [data-action="little-guy"][aria-pressed="false"]:hover,
+.sidebar-actions [data-action="little-guy"][aria-pressed="false"]:focus-visible {
+  color: var(--color-accent);
+}
+
 /* Language switcher lives inside .sidebar-actions and now renders as an icon
  * link, so it inherits sizing from `.sidebar-actions svg` and color/hover
  * from `.sidebar-actions a`. We only need to neutralize inline-link metrics

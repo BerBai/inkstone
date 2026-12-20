@@ -121,6 +121,12 @@ other = "切换主题"
 [sidebar_theme_label]
 other = "主题"
 
+[sidebar_toggle_little_guy]
+other = "切换文章小人"
+
+[sidebar_little_guy_label]
+other = "文章小人"
+
 [sidebar_rss_aria]
 other = "RSS 订阅"
 
