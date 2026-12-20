@@ -14,7 +14,6 @@
 // CustomEvent on `document` so theme-sensitive components (antv-g2 /
 // mermaid charts that snapshotted theme at init time) can re-render.
 // Contract: event.detail.theme is the canonical string "dark" | "light".
-// See .trellis/spec/frontend/themed-components.md for the integration recipe.
 (() => {
   const btn = document.querySelector('[data-action="theme"]');
   if (!btn) return;

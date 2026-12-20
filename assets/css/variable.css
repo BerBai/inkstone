@@ -148,8 +148,7 @@
  * localStorage["theme"]; the inline bootstrap in head.html hydrates it
  * before first paint to avoid FOUC. Once the user picks a theme, it
  * sticks across reloads / tabs until they pick the other one (system
- * preference is consulted only on first visit). See
- * .trellis/tasks/05-04-theme-persist/ for the ADR.
+ * preference is consulted only on first visit).
  * Specificity: :root[data-theme=…] (0,1,1) beats both :root inside
  * @theme and :root inside the media query (both 0,0,1), so explicit
  * override wins regardless of source order.

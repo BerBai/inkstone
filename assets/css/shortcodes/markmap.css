@@ -13,7 +13,7 @@
  * inline at render time from a d3 categorical palette by
  * markmap-view, so they do NOT flip on toggle. The categorical
  * palette is saturated enough to remain legible on either bg, so
- * we leave it alone. See .trellis/spec/frontend/themed-components.md §4.
+ * we leave it alone.
  * ============================================================ */
 
 .markmap-container {

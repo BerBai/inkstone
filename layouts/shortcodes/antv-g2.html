@@ -66,7 +66,7 @@
 
 {{- /* Theme broadcast listener — registered once per page (Page.Store guard).
      Re-applies theme + re-renders every chart in window.antvG2Charts when
-     theme.js fires `themechange`. See .trellis/spec/themed-components.md. */ -}}
+     theme.js fires `themechange`. */ -}}
 {{- if not ($.Page.Store.Get "shortcode-antv-g2-themed") }}
   {{- $.Page.Store.Set "shortcode-antv-g2-themed" 1 }}
   <script>

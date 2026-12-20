@@ -5,9 +5,6 @@
 #   1. confirm the host accepts a query param to force light/dark theme
 #   2. add a [[host]] entry below
 #   3. no other code changes — both render sites pick it up automatically
-#
-# See .trellis/tasks/05-05-iframe-darkmode-bridge/research/host-theme-params.md
-# for the verified-working list and confirmed-NO list.
 
 [[host]]
   match = "codepen.io"
